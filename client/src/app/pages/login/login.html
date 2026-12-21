@@ -1,0 +1,23 @@
+<div class="card narrow">
+  <h1>התחברות</h1>
+
+  <!-- ngSubmit מפעיל את submit() בלחיצה על הכפתור או על Enter -->
+  <form #form="ngForm" (ngSubmit)="submit()">
+    <label>אימייל
+      <input type="email" name="email" [(ngModel)]="email" required email>
+    </label>
+    <label>סיסמה
+      <input type="password" name="password" [(ngModel)]="password" required>
+    </label>
+
+    <!-- הודעת שגיאה מהשרת (למשל: סיסמה שגויה) -->
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <!-- הכפתור מנוטרל כל עוד הטופס לא תקין או שממתינים לשרת -->
+    <button class="btn" type="submit" [disabled]="form.invalid || loading()">התחברות</button>
+  </form>
+
+  <p class="muted">אין לך חשבון? <a routerLink="/register">הרשמה</a></p>
+</div>

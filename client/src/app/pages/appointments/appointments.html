@@ -1,0 +1,78 @@
+<div class="row-between">
+  <h1>{{ role === 'Owner' ? 'התורים שלי' : role === 'Vet' ? 'יומן התורים שלי' : 'כל התורים' }}</h1>
+  @if (role !== 'Vet') {
+    <a class="btn" routerLink="/book">+ קביעת תור</a>
+  }
+</div>
+
+<!-- סרגל הסינון -->
+<div class="toolbar">
+  <label>תאריך
+    <input type="date" [(ngModel)]="date" (ngModelChange)="load()">
+  </label>
+  <label>סטטוס
+    <select [(ngModel)]="status" (ngModelChange)="load()">
+      <option value="">הכול</option>
+      <option value="Scheduled">נקבע</option>
+      <option value="Completed">התקיים</option>
+      <option value="Cancelled">בוטל</option>
+    </select>
+  </label>
+  <!-- סינון לפי וטרינר - למנהל בלבד -->
+  @if (role === 'Admin') {
+    <label>וטרינר
+      <select [(ngModel)]="vetId" (ngModelChange)="load()">
+        <option [ngValue]="null">כולם</option>
+        @for (v of vets(); track v.id) {
+          <option [ngValue]="v.id">{{ v.fullName }}</option>
+        }
+      </select>
+    </label>
+  }
+  @if (date) {
+    <button class="btn small secondary" (click)="date = ''; load()">הצגת כל התאריכים</button>
+  }
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>מועד</th><th>חיית מחמד</th>
+        @if (role !== 'Owner') { <th>בעלים</th> }
+        @if (role !== 'Vet') { <th>וטרינר</th> }
+        <th>טיפול</th><th>סטטוס</th><th>הערות</th><th>פעולות</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of appointments(); track a.id) {
+        <tr>
+          <td>{{ a.start | date: 'dd/MM/yyyy HH:mm' }}-{{ a.end | date: 'HH:mm' }}</td>
+          <td><a [routerLink]="['/pets', a.petId]">{{ a.petName }}</a></td>
+          @if (role !== 'Owner') { <td>{{ a.ownerName }} {{ a.ownerPhone }}</td> }
+          @if (role !== 'Vet') { <td>{{ a.vetName }}</td> }
+          <td>{{ a.treatmentName }}</td>
+          <td><span class="badge" [class]="a.status">{{ statusLabels[a.status] }}</span></td>
+          <td>{{ a.notes }}</td>
+          <td class="actions">
+            <!-- פעולות אפשריות רק על תור פעיל -->
+            @if (a.status === 'Scheduled') {
+              <a class="btn small secondary" routerLink="/book"
+                 [queryParams]="{ appointmentId: a.id, petId: a.petId, vetId: a.vetId, typeId: a.treatmentTypeId }">שינוי מועד</a>
+              <button class="btn small danger" (click)="cancel(a)">ביטול</button>
+              @if (role !== 'Owner') {
+                <button class="btn small" (click)="complete(a)">התקיים</button>
+              }
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">לא נמצאו תורים.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

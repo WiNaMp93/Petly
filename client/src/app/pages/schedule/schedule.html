@@ -1,0 +1,66 @@
+<h1>שעות העבודה - {{ vetName() }}</h1>
+
+@if (message()) {
+  <p class="success">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<!-- ===== ימי ושעות עבודה קבועים ===== -->
+<div class="card">
+  <h2>ימי ושעות עבודה</h2>
+  <p class="muted">אפשר להגדיר כמה טווחים לאותו יום (למשל בוקר ואחר הצהריים). תורים ייקבעו רק בתוך הטווחים האלה.</p>
+
+  <!-- $index הוא מספר השורה; [ngModelOptions] נדרש כי השדות נוצרים בלולאה ואינם חלק מטופס עם שמות -->
+  @for (row of hours(); track $index) {
+    <div class="form-row">
+      <select [(ngModel)]="row.dayOfWeek" [ngModelOptions]="{ standalone: true }">
+        @for (name of dayNames; track $index) {
+          <option [ngValue]="$index">יום {{ name }}</option>
+        }
+      </select>
+      <input type="time" [(ngModel)]="row.startTime" [ngModelOptions]="{ standalone: true }">
+      <span>עד</span>
+      <input type="time" [(ngModel)]="row.endTime" [ngModelOptions]="{ standalone: true }">
+      <button class="btn small danger" type="button" (click)="removeRow($index)">הסרה</button>
+    </div>
+  } @empty {
+    <p class="muted">לא הוגדרו שעות עבודה - אי אפשר לקבוע תורים לווטרינר הזה.</p>
+  }
+
+  <button class="btn secondary" type="button" (click)="addRow()">+ הוספת טווח</button>
+  <button class="btn" type="button" (click)="saveHours()">שמירת שעות העבודה</button>
+</div>
+
+<!-- ===== הפסקות וחסימות זמן ===== -->
+<div class="card">
+  <h2>הפסקות וחסימות זמן</h2>
+  <p class="muted">חסימה מונעת קביעת תורים בזמן מסוים בתאריך מסוים (הפסקה, חופשה, ישיבה).</p>
+
+  <form class="form-row" #bf="ngForm" (ngSubmit)="addBlock()">
+    <label>תאריך
+      <input type="date" name="date" [(ngModel)]="blockForm.date" [min]="minDate" required>
+    </label>
+    <label>משעה
+      <input type="time" name="from" [(ngModel)]="blockForm.from" required>
+    </label>
+    <label>עד שעה
+      <input type="time" name="to" [(ngModel)]="blockForm.to" required>
+    </label>
+    <label class="grow">סיבה
+      <input name="reason" [(ngModel)]="blockForm.reason">
+    </label>
+    <button class="btn" type="submit" [disabled]="bf.invalid">הוספת חסימה</button>
+  </form>
+
+  @for (b of blocks(); track b.id) {
+    <div class="list-item">
+      {{ b.start | date: 'dd/MM/yyyy HH:mm' }} - {{ b.end | date: 'HH:mm' }}
+      @if (b.reason) { · {{ b.reason }} }
+      <button class="link" (click)="deleteBlock(b)">מחיקה</button>
+    </div>
+  } @empty {
+    <p class="muted">אין חסימות עתידיות.</p>
+  }
+</div>

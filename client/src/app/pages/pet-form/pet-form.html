@@ -1,0 +1,47 @@
+<div class="card narrow">
+  <h1>{{ petId === null ? 'הוספת חיית מחמד' : 'עריכת פרטי חיית המחמד' }}</h1>
+
+  @if (loaded()) {
+    <form #f="ngForm" (ngSubmit)="submit()">
+      <label>שם *
+        <input name="name" [(ngModel)]="form.name" required>
+      </label>
+      <label>סוג החיה * (כלב, חתול...)
+        <input name="species" [(ngModel)]="form.species" required>
+      </label>
+      <label>גזע
+        <input name="breed" [(ngModel)]="form.breed">
+      </label>
+      <label>מין
+        <select name="gender" [(ngModel)]="form.gender">
+          <option value="">לא צוין</option>
+          <option value="זכר">זכר</option>
+          <option value="נקבה">נקבה</option>
+        </select>
+      </label>
+      <label>תאריך לידה
+        <input type="date" name="birthDate" [(ngModel)]="form.birthDate" [max]="maxDate">
+      </label>
+      <label>משקל (ק"ג)
+        <input type="number" name="weightKg" [(ngModel)]="form.weightKg" min="0.01" max="500" step="0.01">
+      </label>
+      <label>אלרגיות ורגישויות
+        <textarea name="allergies" [(ngModel)]="form.allergies" rows="2"></textarea>
+      </label>
+      <label>תמונה
+        <input type="file" accept="image/*" (change)="onImageSelected($event)">
+      </label>
+
+      <!-- תצוגה מקדימה של התמונה שנבחרה -->
+      @if (image()) {
+        <img class="preview" [src]="image()" alt="תצוגה מקדימה">
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button class="btn" type="submit" [disabled]="f.invalid || saving()">שמירה</button>
+    </form>
+  }
+</div>

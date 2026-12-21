@@ -1,0 +1,67 @@
+<div class="card">
+  <h1>{{ rescheduleId === null ? 'קביעת תור' : 'שינוי מועד התור' }}</h1>
+
+  <form (ngSubmit)="submit()">
+    <div class="form-row">
+      <!-- [ngValue] שומר את הערך כמספר (ולא כטקסט). במצב שינוי מועד השדות נעולים. -->
+      <label>חיית מחמד
+        <select name="petId" [(ngModel)]="petId" [disabled]="rescheduleId !== null" required>
+          <option [ngValue]="null" disabled>בחירה...</option>
+          @for (p of pets(); track p.id) {
+            <option [ngValue]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>וטרינר
+        <select name="vetId" [(ngModel)]="vetId" (ngModelChange)="loadSlots()" [disabled]="rescheduleId !== null" required>
+          <option [ngValue]="null" disabled>בחירה...</option>
+          @for (v of vets(); track v.id) {
+            <option [ngValue]="v.id">{{ v.fullName }} @if (v.specialty) { ({{ v.specialty }}) }</option>
+          }
+        </select>
+      </label>
+
+      <label>סוג הטיפול
+        <select name="typeId" [(ngModel)]="typeId" (ngModelChange)="loadSlots()" [disabled]="rescheduleId !== null" required>
+          <option [ngValue]="null" disabled>בחירה...</option>
+          @for (t of types(); track t.id) {
+            <option [ngValue]="t.id">{{ t.name }} ({{ t.durationMinutes }} דקות)</option>
+          }
+        </select>
+      </label>
+
+      <label>תאריך
+        <input type="date" name="date" [(ngModel)]="date" (ngModelChange)="loadSlots()" [min]="minDate" required>
+      </label>
+    </div>
+
+    <!-- השעות הפנויות: מוצגות רק שעות שהשרת אישר שהן פנויות -->
+    @if (slotsLoaded()) {
+      <h3>שעות פנויות</h3>
+      <div class="slots">
+        @for (slot of slots(); track slot) {
+          <button type="button" class="slot" [class.selected]="slot === selectedSlot()" (click)="selectedSlot.set(slot)">
+            {{ slot | date: 'HH:mm' }}
+          </button>
+        } @empty {
+          <p class="muted">אין שעות פנויות בתאריך הזה. נסו תאריך אחר.</p>
+        }
+      </div>
+    }
+
+    @if (rescheduleId === null) {
+      <label>הערות לווטרינר (לא חובה)
+        <textarea name="notes" [(ngModel)]="notes" rows="2"></textarea>
+      </label>
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="btn" type="submit" [disabled]="!selectedSlot() || !petId || saving()">
+      {{ rescheduleId === null ? 'קביעת התור' : 'שמירת המועד החדש' }}
+    </button>
+  </form>
+</div>

@@ -1,0 +1,49 @@
+<h1>שלום, {{ auth.user()?.fullName }}</h1>
+
+<!-- התראה על חיסונים וטיפולים מתקרבים -->
+@if (upcoming().length > 0) {
+  <div class="card warning">
+    <h2>חיסונים וטיפולים ב-30 הימים הקרובים</h2>
+    <ul>
+      @for (t of upcoming(); track t.id) {
+        <li>{{ t.petName }} - {{ t.name }} - עד {{ t.nextDueDate | date: 'dd/MM/yyyy' }}</li>
+      }
+    </ul>
+    <a class="btn small" routerLink="/book">קביעת תור</a>
+  </div>
+}
+
+<div class="row-between">
+  <h2>החיות שלי</h2>
+  <a class="btn" routerLink="/pets/new">+ הוספת חיית מחמד</a>
+</div>
+
+<!-- כרטיס לכל חיה; לחיצה פותחת את הפרופיל והתיק הרפואי -->
+<div class="grid">
+  @for (pet of pets(); track pet.id) {
+    <a class="card pet-card" [routerLink]="['/pets', pet.id]">
+      @if (pet.imageData) {
+        <img [src]="pet.imageData" [alt]="pet.name">
+      } @else {
+        <div class="pet-placeholder">🐾</div>
+      }
+      <h3>{{ pet.name }}</h3>
+      <p class="muted">{{ pet.species }} {{ pet.breed }}</p>
+    </a>
+  } @empty {
+    <p class="muted">עדיין לא הוספת חיות מחמד.</p>
+  }
+</div>
+
+<h2>התורים הקרובים</h2>
+<div class="card">
+  @for (a of appointments(); track a.id) {
+    <p>
+      <strong>{{ a.start | date: 'dd/MM/yyyy HH:mm' }}</strong>
+      - {{ a.petName }} - {{ a.treatmentName }} אצל {{ a.vetName }}
+    </p>
+  } @empty {
+    <p class="muted">אין תורים קרובים.</p>
+  }
+  <a routerLink="/appointments">לכל התורים</a>
+</div>

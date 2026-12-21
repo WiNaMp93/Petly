@@ -1,0 +1,27 @@
+<div class="card narrow">
+  <h1>הרשמה</h1>
+
+  <form #f="ngForm" (ngSubmit)="submit()">
+    <label>שם מלא
+      <input name="fullName" [(ngModel)]="form.fullName" required>
+    </label>
+    <label>אימייל
+      <input type="email" name="email" [(ngModel)]="form.email" required email>
+    </label>
+    <label>טלפון
+      <input type="tel" name="phone" [(ngModel)]="form.phone">
+    </label>
+    <label>סיסמה (לפחות 6 תווים, כולל ספרה)
+      <!-- minlength: בדיקת תקינות בצד הלקוח. אותה בדיקה נעשית שוב גם בשרת -->
+      <input type="password" name="password" [(ngModel)]="form.password" required minlength="6">
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="btn" type="submit" [disabled]="f.invalid || loading()">הרשמה</button>
+  </form>
+
+  <p class="muted">כבר יש לך חשבון? <a routerLink="/login">התחברות</a></p>
+</div>

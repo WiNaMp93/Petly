@@ -1,0 +1,11 @@
+# תוצרי בנייה של .NET
+bin/
+obj/
+# תלויות ותוצרי בנייה של Angular
+node_modules/
+dist/
+.angular/
+# הגדרות אישיות של סביבת הפיתוח
+.vs/
+.vscode/
+*.user

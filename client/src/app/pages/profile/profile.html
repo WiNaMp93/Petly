@@ -1,0 +1,25 @@
+<div class="card narrow">
+  <h1>הפרטים שלי</h1>
+  <p class="muted">אימייל: {{ auth.user()?.email }}</p>
+
+  <form #f="ngForm" (ngSubmit)="save()">
+    <label>שם מלא
+      <input name="fullName" [(ngModel)]="form.fullName" required>
+    </label>
+    <label>טלפון
+      <input type="tel" name="phone" [(ngModel)]="form.phone">
+    </label>
+    <label>כתובת
+      <input name="address" [(ngModel)]="form.address">
+    </label>
+
+    @if (message()) {
+      <p class="success">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="btn" type="submit" [disabled]="f.invalid">שמירה</button>
+  </form>
+</div>

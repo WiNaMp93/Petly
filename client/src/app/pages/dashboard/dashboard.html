@@ -1,0 +1,72 @@
+<h1>לוח בקרה</h1>
+
+@if (data(); as d) {
+  <!-- כרטיסי מספרים -->
+  <div class="grid stats">
+    <div class="card stat"><span class="number">{{ d.appointmentsToday }}</span>תורים היום</div>
+    <div class="card stat"><span class="number">{{ d.registeredPets }}</span>חיות מחמד רשומות</div>
+    <div class="card stat"><span class="number">{{ d.totalAppointments }}</span>תורים שנקבעו בסך הכול</div>
+    <div class="card stat"><span class="number">{{ d.cancelledAppointments }}</span>תורים שבוטלו</div>
+    <div class="card stat"><span class="number">{{ d.cancellationRate }}%</span>שיעור ביטולים</div>
+    <div class="card stat"><span class="number">{{ d.upcomingTreatments }}</span>חיסונים וטיפולים ב-30 הימים הקרובים</div>
+  </div>
+
+  <!-- גרף עמודות אופקי: תורים לפי וטרינר. רוחב כל עמודה מחושב ב-barWidth -->
+  <div class="card">
+    <h2>תורים לפי וטרינר</h2>
+    @for (item of d.appointmentsByVet; track item.name) {
+      <div class="bar-row">
+        <span class="bar-label">{{ item.name }}</span>
+        <div class="bar-track"><div class="bar" [style.width.%]="barWidth(item, d.appointmentsByVet)"></div></div>
+        <span class="bar-value">{{ item.count }}</span>
+      </div>
+    } @empty {
+      <p class="muted">אין עדיין נתונים.</p>
+    }
+  </div>
+
+  <!-- גרף עמודות אופקי: התפלגות סוגי הטיפולים -->
+  <div class="card">
+    <h2>התפלגות סוגי הטיפולים</h2>
+    @for (item of d.treatmentTypeDistribution; track item.name) {
+      <div class="bar-row">
+        <span class="bar-label">{{ item.name }}</span>
+        <div class="bar-track"><div class="bar" [style.width.%]="barWidth(item, d.treatmentTypeDistribution)"></div></div>
+        <span class="bar-value">{{ item.count }}</span>
+      </div>
+    } @empty {
+      <p class="muted">אין עדיין נתונים.</p>
+    }
+  </div>
+}
+
+<div class="card table-wrap">
+  <h2>טיפולים וחיסונים קרובים</h2>
+  <table>
+    <thead>
+      <tr><th>מועד</th><th>חיית מחמד</th><th>בעלים</th><th>טיפול / חיסון</th></tr>
+    </thead>
+    <tbody>
+      @for (t of upcoming(); track t.id) {
+        <tr>
+          <td>{{ t.nextDueDate | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ t.petName }}</td>
+          <td>{{ t.ownerName }}</td>
+          <td>{{ t.name }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4" class="muted">אין טיפולים קרובים.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<!-- גיבוי מסד הנתונים. השרת מגבה גם אוטומטית פעם ביום. -->
+<div class="card">
+  <h2>גיבוי מסד הנתונים</h2>
+  <p class="muted">המערכת מגבה את מסד הנתונים אוטומטית פעם ביום. אפשר גם לגבות עכשיו, למשל לפני שינוי גדול.</p>
+  <button class="btn" (click)="backup()" [disabled]="backingUp()">{{ backingUp() ? 'מגבה...' : 'גיבוי עכשיו' }}</button>
+  @if (backupMessage()) {
+    <p [class]="backupFailed() ? 'error' : 'success'">{{ backupMessage() }}</p>
+  }
+</div>

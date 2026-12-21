@@ -1,0 +1,43 @@
+<h1>ניהול משתמשים</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="success">{{ message() }}</p>
+}
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>שם</th><th>אימייל</th><th>טלפון</th><th>תפקיד</th><th>סטטוס</th><th>פעולות</th></tr>
+    </thead>
+    <tbody>
+      @for (u of users(); track u.id) {
+        <tr>
+          <td>{{ u.fullName }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.phone }}</td>
+          <td>
+            <!-- בעל חיית מחמד ומנהל אפשר להחליף ביניהם; וטרינר (וגם המנהל עצמו) מוצג כטקסט בלבד -->
+            @if (u.role !== 'Vet' && u.id !== myId) {
+              <select style="width: auto" [ngModel]="u.role" (ngModelChange)="changeRole(u, $event)" [attr.aria-label]="'תפקיד של ' + u.fullName">
+                <option value="Owner">{{ roleLabels['Owner'] }}</option>
+                <option value="Admin">{{ roleLabels['Admin'] }}</option>
+              </select>
+            } @else {
+              {{ roleLabels[u.role] }}
+            }
+          </td>
+          <td><span class="badge" [class]="u.isActive ? 'Completed' : 'Cancelled'">{{ u.isActive ? 'פעיל' : 'מושבת' }}</span></td>
+          <td>
+            <!-- מנהל לא יכול להשבית את עצמו -->
+            @if (u.id !== myId) {
+              <button class="btn small" [class.danger]="u.isActive" (click)="toggleActive(u)">{{ u.isActive ? 'השבתה' : 'הפעלה' }}</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

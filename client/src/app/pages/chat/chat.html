@@ -1,0 +1,45 @@
+<div class="card chat">
+  <h1>צ'אט עם העוזר הדיגיטלי</h1>
+  <p class="muted">
+    העוזר נותן מידע כללי והכוונה ראשונית בלבד. הוא אינו מאבחן, אינו ממליץ על תרופות ואינו מחליף בדיקה של וטרינר.
+  </p>
+
+  <!-- התראת חירום: מוצגת כשהשרת זיהה בהודעה סימנים למצב דחוף -->
+  @if (emergency()) {
+    <div class="emergency">
+      <strong>ייתכן שמדובר במצב חירום - יש לפנות מיד לטיפול וטרינרי דחוף!</strong>
+      <p>טלפון המרפאה: <a href="tel:{{ clinicPhone }}">{{ clinicPhone }}</a></p>
+    </div>
+  }
+
+  <!-- חלון ההודעות -->
+  <div class="messages">
+    @for (m of messages(); track $index) {
+      <div class="message" [class.mine]="m.role === 'user'">{{ m.content }}</div>
+    } @empty {
+      <p class="muted">אפשר לשאול כל שאלה כללית על טיפול בחיית המחמד.</p>
+    }
+    @if (sending()) {
+      <div class="message">מקליד...</div>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error">
+      {{ error() }}
+      @if (lastFailed()) {
+        <button class="link" (click)="askServer()">נסו שוב</button>
+      }
+    </p>
+  }
+
+  <form class="toolbar" (ngSubmit)="send()">
+    <input class="grow" name="text" [(ngModel)]="text" placeholder="כתבו הודעה..." maxlength="2000" autocomplete="off">
+    <button class="btn" type="submit" [disabled]="sending() || !text.trim()">שליחה</button>
+  </form>
+
+  <!-- אפשרויות ליצירת קשר וקביעת תור -->
+  <p class="muted">
+    צריכים וטרינר? <a routerLink="/book">קביעת תור</a> · טלפון המרפאה: <a href="tel:{{ clinicPhone }}">{{ clinicPhone }}</a>
+  </p>
+</div>

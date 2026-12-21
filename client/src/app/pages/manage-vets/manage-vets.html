@@ -1,0 +1,62 @@
+<h1>ניהול וטרינרים</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form class="card" #f="ngForm" (ngSubmit)="save()">
+  <h2>{{ editingId === null ? 'הוספת וטרינר' : 'עריכת פרטי וטרינר' }}</h2>
+  <div class="form-row">
+    <label>שם מלא
+      <input name="fullName" [(ngModel)]="form.fullName" required>
+    </label>
+    <!-- אימייל וסיסמה נדרשים רק ביצירת וטרינר חדש -->
+    @if (editingId === null) {
+      <label>אימייל
+        <input type="email" name="email" [(ngModel)]="form.email" required email>
+      </label>
+      <label>סיסמה ראשונית
+        <input type="password" name="password" [(ngModel)]="form.password" required minlength="6">
+      </label>
+    }
+    <label>טלפון
+      <input type="tel" name="phone" [(ngModel)]="form.phone">
+    </label>
+    <label>התמחות
+      <input name="specialty" [(ngModel)]="form.specialty">
+    </label>
+    <label>מספר רישיון
+      <input name="licenseNumber" [(ngModel)]="form.licenseNumber">
+    </label>
+  </div>
+  <button class="btn" type="submit" [disabled]="f.invalid">שמירה</button>
+  @if (editingId !== null) {
+    <button class="btn secondary" type="button" (click)="cancelEdit()">ביטול</button>
+  }
+</form>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>שם</th><th>אימייל</th><th>טלפון</th><th>התמחות</th><th>סטטוס</th><th>פעולות</th></tr>
+    </thead>
+    <tbody>
+      @for (v of vets(); track v.id) {
+        <tr>
+          <td>{{ v.fullName }}</td>
+          <td>{{ v.email }}</td>
+          <td>{{ v.phone }}</td>
+          <td>{{ v.specialty }}</td>
+          <td><span class="badge" [class]="v.isActive ? 'Completed' : 'Cancelled'">{{ v.isActive ? 'פעיל' : 'מושבת' }}</span></td>
+          <td class="actions">
+            <button class="btn small secondary" (click)="edit(v)">עריכה</button>
+            <a class="btn small secondary" [routerLink]="['/vets', v.id, 'schedule']">שעות עבודה</a>
+            <button class="btn small" [class.danger]="v.isActive" (click)="toggleActive(v)">{{ v.isActive ? 'השבתה' : 'הפעלה' }}</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="muted">אין וטרינרים במערכת.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

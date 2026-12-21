@@ -1,0 +1,137 @@
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (pet(); as p) {
+  <!-- ===== פרטי החיה ===== -->
+  <div class="card profile-header">
+    @if (p.imageData) {
+      <img [src]="p.imageData" [alt]="p.name">
+    } @else {
+      <div class="pet-placeholder">🐾</div>
+    }
+
+    <div class="grow">
+      <h1>{{ p.name }}</h1>
+      <p>{{ p.species }} @if (p.breed) { · {{ p.breed }} } @if (p.gender) { · {{ p.gender }} }</p>
+      @if (p.birthDate) {
+        <p>תאריך לידה: {{ p.birthDate | date: 'dd/MM/yyyy' }} (גיל: {{ age(p.birthDate) }})</p>
+      }
+      @if (p.weightKg) {
+        <p>משקל: {{ p.weightKg }} ק"ג</p>
+      }
+      @if (p.allergies) {
+        <p class="error">אלרגיות ורגישויות: {{ p.allergies }}</p>
+      }
+      <p class="muted">בעלים: {{ p.ownerName }} @if (p.ownerPhone) { · {{ p.ownerPhone }} }</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn small" [routerLink]="['/pets', p.id, 'edit']">עריכה</a>
+      @if (!isVet) {
+        <a class="btn small" routerLink="/book" [queryParams]="{ petId: p.id }">קביעת תור</a>
+        <button class="btn small danger" (click)="deletePet()">מחיקה</button>
+      }
+    </div>
+  </div>
+
+  <!-- ===== ביקורים רפואיים ===== -->
+  <h2>היסטוריה רפואית</h2>
+
+  <!-- טופס הוספה / עריכה - מוצג לווטרינר בלבד -->
+  @if (isVet) {
+    <form class="card" #rf="ngForm" (ngSubmit)="saveRecord()">
+      <h3>{{ editingRecordId === null ? 'הוספת ביקור רפואי' : 'עריכת ביקור רפואי' }}</h3>
+      <div class="form-row">
+        <label>תאריך הביקור
+          <input type="date" name="visitDate" [(ngModel)]="recordForm.visitDate" [max]="todayDate" required>
+        </label>
+        <label class="grow">אבחנה
+          <input name="diagnosis" [(ngModel)]="recordForm.diagnosis" required>
+        </label>
+      </div>
+      <label>הערות רפואיות
+        <textarea name="notes" [(ngModel)]="recordForm.notes" rows="2"></textarea>
+      </label>
+      <button class="btn" type="submit" [disabled]="rf.invalid">שמירה</button>
+      @if (editingRecordId !== null) {
+        <button class="btn secondary" type="button" (click)="cancelEdit()">ביטול</button>
+      }
+    </form>
+  }
+
+  <div class="card">
+    @for (r of records(); track r.id) {
+      <div class="list-item">
+        <strong>{{ r.visitDate | date: 'dd/MM/yyyy' }} - {{ r.diagnosis }}</strong>
+        <span class="muted"> · {{ r.vetName }}</span>
+        @if (isVet) {
+          <button class="link" (click)="editRecord(r)">עריכה</button>
+        }
+        @if (r.notes) {
+          <p>{{ r.notes }}</p>
+        }
+      </div>
+    } @empty {
+      <p class="muted">אין ביקורים רשומים.</p>
+    }
+  </div>
+
+  <!-- ===== טיפולים וחיסונים ===== -->
+  <h2>טיפולים וחיסונים</h2>
+
+  @if (isVet) {
+    <form class="card" #tf="ngForm" (ngSubmit)="saveTreatment()">
+      <h3>{{ editingTreatmentId === null ? 'הוספת טיפול / חיסון' : 'עריכת טיפול / חיסון' }}</h3>
+      <div class="form-row">
+        <label>סוג
+          <select name="kind" [(ngModel)]="treatmentForm.kind">
+            <option value="Vaccine">חיסון</option>
+            <option value="Treatment">טיפול</option>
+          </select>
+        </label>
+        <label class="grow">שם
+          <input name="name" [(ngModel)]="treatmentForm.name" required>
+        </label>
+        <label>תאריך ביצוע
+          <input type="date" name="datePerformed" [(ngModel)]="treatmentForm.datePerformed" [max]="todayDate" required>
+        </label>
+        <label>המועד המומלץ הבא
+          <input type="date" name="nextDueDate" [(ngModel)]="treatmentForm.nextDueDate">
+        </label>
+      </div>
+      <label>הערות
+        <input name="tnotes" [(ngModel)]="treatmentForm.notes">
+      </label>
+      <button class="btn" type="submit" [disabled]="tf.invalid">שמירה</button>
+      @if (editingTreatmentId !== null) {
+        <button class="btn secondary" type="button" (click)="cancelTreatmentEdit()">ביטול</button>
+      }
+    </form>
+  }
+
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr><th>תאריך</th><th>סוג</th><th>שם</th><th>וטרינר</th><th>המועד הבא</th><th>הערות</th>@if (isVet) { <th></th> }</tr>
+      </thead>
+      <tbody>
+        @for (t of treatments(); track t.id) {
+          <tr>
+            <td>{{ t.datePerformed | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ t.kind === 'Vaccine' ? 'חיסון' : 'טיפול' }}</td>
+            <td>{{ t.name }}</td>
+            <td>{{ t.vetName }}</td>
+            <td>{{ t.nextDueDate | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ t.notes }}</td>
+            @if (isVet) {
+              <td><button class="link" (click)="editTreatment(t)">עריכה</button></td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="isVet ? 7 : 6" class="muted">אין טיפולים או חיסונים רשומים.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

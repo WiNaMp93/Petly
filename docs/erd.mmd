@@ -1,0 +1,97 @@
+erDiagram
+    AspNetUsers ||--o{ AspNetUserRoles : "has"
+    AspNetRoles ||--o{ AspNetUserRoles : "assigned"
+    AspNetUsers ||--o{ Pets : "owns"
+    AspNetUsers ||--o| Vets : "vet profile"
+    Vets ||--o{ WorkingHours : "works"
+    Vets ||--o{ TimeBlocks : "blocked"
+    Vets ||--o{ Appointments : "treats"
+    Pets ||--o{ Appointments : "booked for"
+    TreatmentTypes ||--o{ Appointments : "type"
+    Pets ||--o{ MedicalRecords : "has"
+    Vets ||--o{ MedicalRecords : "writes"
+    Pets ||--o{ Treatments : "receives"
+    Vets ||--o{ Treatments : "performs"
+
+    AspNetUsers {
+        int Id PK
+        string Email
+        string PasswordHash
+        string FullName
+        string PhoneNumber
+        string Address
+        bool IsActive
+    }
+    AspNetRoles {
+        int Id PK
+        string Name "Owner / Vet / Admin"
+    }
+    AspNetUserRoles {
+        int UserId PK,FK
+        int RoleId PK,FK
+    }
+    Pets {
+        int Id PK
+        int OwnerId FK
+        string Name
+        string Species
+        string Breed
+        string Gender
+        date BirthDate
+        float WeightKg
+        string Allergies
+        string ImageData
+    }
+    Vets {
+        int Id PK
+        int UserId FK
+        string Specialty
+        string LicenseNumber
+    }
+    WorkingHours {
+        int Id PK
+        int VetId FK
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    TimeBlocks {
+        int Id PK
+        int VetId FK
+        datetime Start
+        datetime End
+        string Reason
+    }
+    TreatmentTypes {
+        int Id PK
+        string Name
+        int DurationMinutes
+    }
+    Appointments {
+        int Id PK
+        int PetId FK
+        int VetId FK
+        int TreatmentTypeId FK
+        datetime Start
+        datetime End
+        int Status "Scheduled / Cancelled / Completed"
+        string Notes
+    }
+    MedicalRecords {
+        int Id PK
+        int PetId FK
+        int VetId FK
+        date VisitDate
+        string Diagnosis
+        string Notes
+    }
+    Treatments {
+        int Id PK
+        int PetId FK
+        int VetId FK
+        int Kind "Vaccine / Treatment"
+        string Name
+        date DatePerformed
+        date NextDueDate
+        string Notes
+    }

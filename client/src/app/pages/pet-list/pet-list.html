@@ -1,0 +1,28 @@
+<h1>חיות המחמד במרפאה</h1>
+
+<form class="toolbar" (ngSubmit)="load()">
+  <input name="search" [(ngModel)]="search" placeholder="חיפוש לפי שם החיה או שם הבעלים">
+  <button class="btn" type="submit">חיפוש</button>
+</form>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>שם</th><th>סוג</th><th>גזע</th><th>בעלים</th><th>טלפון</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (pet of pets(); track pet.id) {
+        <tr>
+          <td>{{ pet.name }}</td>
+          <td>{{ pet.species }}</td>
+          <td>{{ pet.breed }}</td>
+          <td>{{ pet.ownerName }}</td>
+          <td>{{ pet.ownerPhone }}</td>
+          <td><a [routerLink]="['/pets', pet.id]">תיק רפואי</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="muted">לא נמצאו חיות מחמד.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

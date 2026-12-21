@@ -1,0 +1,40 @@
+<!-- סרגל הניווט העליון. הקישורים משתנים לפי התפקיד של המשתמש המחובר -->
+<header class="navbar">
+  <a class="brand" routerLink="/">🐾 Petly</a>
+
+  @if (auth.user(); as user) {
+    <nav>
+      <!-- קישורים לבעל חיית מחמד -->
+      @if (user.role === 'Owner') {
+        <a routerLink="/my-pets" routerLinkActive="active">החיות שלי</a>
+        <a routerLink="/book" routerLinkActive="active">קביעת תור</a>
+        <a routerLink="/appointments" routerLinkActive="active">התורים שלי</a>
+        <a routerLink="/chat" routerLinkActive="active">צ'אט AI</a>
+      }
+      <!-- קישורים לווטרינר -->
+      @if (user.role === 'Vet') {
+        <a routerLink="/appointments" routerLinkActive="active">יומן תורים</a>
+        <a routerLink="/pets" routerLinkActive="active">תיקים רפואיים</a>
+        <a routerLink="/schedule" routerLinkActive="active">שעות העבודה שלי</a>
+      }
+      <!-- קישורים למנהל -->
+      @if (user.role === 'Admin') {
+        <a routerLink="/dashboard" routerLinkActive="active">לוח בקרה</a>
+        <a routerLink="/appointments" routerLinkActive="active">כל התורים</a>
+        <a routerLink="/vets" routerLinkActive="active">וטרינרים</a>
+        <a routerLink="/users" routerLinkActive="active">משתמשים</a>
+        <a routerLink="/pets" routerLinkActive="active">חיות מחמד</a>
+      }
+    </nav>
+
+    <div class="nav-user">
+      <a routerLink="/profile" routerLinkActive="active">{{ user.fullName }}</a>
+      <button class="btn small secondary" (click)="logout()">התנתקות</button>
+    </div>
+  }
+</header>
+
+<!-- כאן Angular מציג את המסך שמתאים לכתובת הנוכחית -->
+<main class="container">
+  <router-outlet />
+</main>
